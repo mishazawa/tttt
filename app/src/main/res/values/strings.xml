@@ -36,6 +36,10 @@
     <string name="recording_notification_title">Идёт запись</string>
     <string name="recording_notification_transcribing">Расшифровывается…</string>
 
+    <!-- Background transcription notification -->
+    <string name="transcription_notification_channel">Расшифровка</string>
+    <string name="transcription_notification_title">Расшифровываются заметки</string>
+
     <!-- Note screen -->
     <string name="note_title">Заметка</string>
 

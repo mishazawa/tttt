@@ -13,15 +13,21 @@ import com.tttt.app.recording.AndroidMicrophone
 import com.tttt.app.recording.M4aRecordingStorage
 import com.tttt.app.recording.Recorder
 import com.tttt.app.recording.RecordingService
+import com.tttt.app.transcription.BackgroundTranscription
+import com.tttt.app.transcription.BackgroundTranscriptionWorker
 import com.tttt.app.transcription.DevicePressureGate
+import com.tttt.app.transcription.M4aPcmSource
 import com.tttt.app.transcription.PhraseDetector
 import com.tttt.app.transcription.SherpaTranscriber
 import com.tttt.app.transcription.SileroPhraseDetector
 import com.tttt.app.transcription.Transcriber
 import com.tttt.app.transcription.TranscriptionWorker
+import com.tttt.app.transcription.transcribeRecordingFile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.io.File
 
 /** Creates the app's long-lived objects by hand: the app is too small for a DI framework. */
@@ -73,6 +79,32 @@ class AppContainer(context: Context) {
             ioDispatcher = Dispatchers.IO,
             cpuDispatcher = Dispatchers.Default,
         )
+    }
+
+    /** Transcribes notes that waited for the model, and notes the owner asks to transcribe again. */
+    val backgroundTranscription by lazy {
+        BackgroundTranscription(
+            noteRepository = noteRepository,
+            modelState = modelManager.state,
+            transcribeRecording = { note ->
+                transcribeRecordingFile(
+                    openSource = { M4aPcmSource(File(note.audioPath)) },
+                    createPhraseDetector = ::createPhraseDetector,
+                    worker = transcriptionWorker,
+                    ioDispatcher = Dispatchers.IO,
+                )
+            },
+            schedule = { request -> BackgroundTranscriptionWorker.enqueue(appContext, request) },
+        )
+    }
+
+    /** Finishes the recordings cut off by the app being killed; started by [startBackgroundWork]. */
+    val recovery: Job by lazy { recorder.recoverInterruptedRecordings() }
+
+    /** Call once when the app starts. */
+    fun startBackgroundWork() {
+        recovery.start()
+        appScope.launch { backgroundTranscription.transcribeWaitingNotesWhenModelReady() }
     }
 }
 
