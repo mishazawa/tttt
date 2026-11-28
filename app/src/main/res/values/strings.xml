@@ -6,4 +6,9 @@
         <item quantity="one">Tapped %d time</item>
         <item quantity="other">Tapped %d times</item>
     </plurals>
+
+    <!-- Model download notification -->
+    <string name="model_download_progress">%1$d из %2$d МБ</string>
+    <string name="model_notification_channel">Скачивание модели</string>
+    <string name="model_notification_title">Скачивается модель распознавания</string>
 </resources>
