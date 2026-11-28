@@ -17,6 +17,12 @@
     <string name="note_preview_error">Не удалось расшифровать</string>
     <string name="note_preview_silence">(тишина, текста нет)</string>
 
+    <!-- Recording notification -->
+    <string name="recording_notification_channel">Запись</string>
+    <string name="recording_notification_title">Идёт запись</string>
+    <string name="recording_notification_transcribing">Расшифровывается…</string>
+    <string name="recording_stop">Остановить</string>
+
     <!-- Transcription status chips. "Done" has no chip. -->
     <string name="status_waiting_for_model">ждёт модель</string>
     <string name="status_transcribing">расшифровывается</string>
