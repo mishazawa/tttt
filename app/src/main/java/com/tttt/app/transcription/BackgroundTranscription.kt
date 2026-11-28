@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withContext
 
 /** Work for [BackgroundTranscription.process]. */
@@ -40,24 +41,30 @@ enum class RetryOutcome {
  * [schedule] hands a [TranscriptionRequest] to WorkManager ([BackgroundTranscriptionWorker]),
  * which runs [process] for one request after another, even when the app is closed.
  *
+ * @param isRecordingComplete whether the note's m4a is complete. A note recorded without the
+ *   model waits from the moment its recording starts; it can't be transcribed before it ends.
  * @param transcribeRecording transcribes a note's whole recording and returns the text.
  */
 class BackgroundTranscription(
     private val noteRepository: NoteRepository,
     private val modelState: Flow<ModelState>,
+    private val isRecordingComplete: (Note) -> Boolean,
     private val transcribeRecording: suspend (Note) -> String,
     private val schedule: (TranscriptionRequest) -> Unit,
 ) {
     /**
-     * Schedules the waiting notes each time the model becomes ready, and right away if it is
-     * ready already. Call it once when the app starts; it runs until cancelled.
+     * Schedules the waiting notes each time the model becomes ready, right away if it is ready
+     * already, and each time [recordingSaved] emits while it's ready (that recording may have
+     * started before the model was there). Call it once when the app starts; it runs until
+     * cancelled.
      */
-    suspend fun transcribeWaitingNotesWhenModelReady() {
-        modelState
+    suspend fun transcribeWaitingNotesWhenModelReady(recordingSaved: Flow<Unit>) {
+        val modelBecameReady = modelState
             .map { it == ModelState.Ready }
             .distinctUntilChanged()
             .filter { ready -> ready }
-            .collect { schedule(TranscriptionRequest.WaitingNotes) }
+        val savedWithModel = recordingSaved.filter { modelState.first() == ModelState.Ready }
+        merge(modelBecameReady, savedWithModel).collect { schedule(TranscriptionRequest.WaitingNotes) }
     }
 
     /**
@@ -84,11 +91,15 @@ class BackgroundTranscription(
         }
     }
 
-    /** Oldest first. Asks again after each note, so notes that start waiting meanwhile are included. */
+    /**
+     * Oldest first, skipping recordings that are still going on. Asks again after each note, so
+     * notes that start waiting meanwhile are included.
+     */
     private suspend fun transcribeWaitingNotes() {
         if (modelState.first() != ModelState.Ready) return
         while (true) {
-            val note = noteRepository.notesWithStatus(TranscriptionStatus.WAITING_FOR_MODEL).firstOrNull() ?: return
+            val note = noteRepository.notesWithStatus(TranscriptionStatus.WAITING_FOR_MODEL)
+                .firstOrNull(isRecordingComplete) ?: return
             transcribe(note)
         }
     }

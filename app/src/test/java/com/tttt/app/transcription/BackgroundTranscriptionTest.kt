@@ -7,6 +7,7 @@ import com.tttt.app.data.note.TranscriptionStatus
 import com.tttt.app.testing.FakeNoteDao
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -28,6 +29,10 @@ class BackgroundTranscriptionTest {
 
     private val modelState = MutableStateFlow<ModelState>(ModelState.Ready)
     private val scheduled = mutableListOf<TranscriptionRequest>()
+    private val recordingSaved = MutableSharedFlow<Unit>()
+
+    /** Audio paths of recordings that are still going on. */
+    private val recordingsGoingOn = mutableSetOf<String>()
 
     /** Note id → the status it had while its recording was being transcribed. */
     private val statusWhileTranscribing = mutableMapOf<Long, TranscriptionStatus>()
@@ -41,6 +46,7 @@ class BackgroundTranscriptionTest {
         return BackgroundTranscription(
             noteRepository = repository,
             modelState = modelState,
+            isRecordingComplete = { note -> note.audioPath !in recordingsGoingOn },
             transcribeRecording = { note ->
                 statusWhileTranscribing[note.id] = repository.getNote(note.id)!!.transcriptionStatus
                 transcribe(note)
@@ -70,7 +76,7 @@ class BackgroundTranscriptionTest {
         modelState.value = ModelState.Missing
         val transcription = backgroundTranscription()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            transcription.transcribeWaitingNotesWhenModelReady()
+            transcription.transcribeWaitingNotesWhenModelReady(recordingSaved)
         }
         assertEquals(emptyList<TranscriptionRequest>(), scheduled)
 
@@ -83,7 +89,7 @@ class BackgroundTranscriptionTest {
     fun schedulesWaitingNotesAtStartWhenTheModelIsReady() = runTest {
         val transcription = backgroundTranscription()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            transcription.transcribeWaitingNotesWhenModelReady()
+            transcription.transcribeWaitingNotesWhenModelReady(recordingSaved)
         }
 
         assertEquals(listOf(TranscriptionRequest.WaitingNotes), scheduled)
@@ -180,5 +186,34 @@ class BackgroundTranscriptionTest {
         transcription.process(TranscriptionRequest.OneNote(noteId = 42))
 
         assertTrue(statusWhileTranscribing.isEmpty())
+    }
+
+    @Test
+    fun schedulesWaitingNotesWhenARecordingIsSavedWithTheModelReady() = runTest {
+        modelState.value = ModelState.Missing
+        val transcription = backgroundTranscription()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            transcription.transcribeWaitingNotesWhenModelReady(recordingSaved)
+        }
+
+        recordingSaved.emit(Unit)
+        assertEquals(emptyList<TranscriptionRequest>(), scheduled)
+
+        modelState.value = ModelState.Ready
+        recordingSaved.emit(Unit)
+        assertEquals(listOf(TranscriptionRequest.WaitingNotes, TranscriptionRequest.WaitingNotes), scheduled)
+    }
+
+    @Test
+    fun aRecordingGoingOnIsLeftForLater() = runTest {
+        val transcription = backgroundTranscription()
+        val recording = note(TranscriptionStatus.WAITING_FOR_MODEL, minutesAgo = 0, audioFile = File("now.m4a"))
+        recordingsGoingOn += File("now.m4a").absolutePath
+        val older = note(TranscriptionStatus.WAITING_FOR_MODEL, minutesAgo = 5)
+
+        transcription.process(TranscriptionRequest.WaitingNotes)
+
+        assertEquals(TranscriptionStatus.WAITING_FOR_MODEL, noteWith(recording).transcriptionStatus)
+        assertEquals(TranscriptionStatus.DONE, noteWith(older).transcriptionStatus)
     }
 }

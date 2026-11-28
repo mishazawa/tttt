@@ -56,6 +56,7 @@ class NoteViewModelTest {
         val transcription = BackgroundTranscription(
             noteRepository = repository,
             modelState = modelState,
+            isRecordingComplete = { true },
             transcribeRecording = { "Новый текст" },
             schedule = { scheduled += it },
         )

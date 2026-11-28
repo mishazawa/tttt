@@ -12,6 +12,8 @@ import com.tttt.app.data.settings.AppSettings
 import com.tttt.app.recording.AndroidMicrophone
 import com.tttt.app.recording.M4aRecordingStorage
 import com.tttt.app.recording.Recorder
+import com.tttt.app.recording.RecorderState
+import com.tttt.app.recording.RecordingOutcome
 import com.tttt.app.recording.RecordingService
 import com.tttt.app.transcription.BackgroundTranscription
 import com.tttt.app.transcription.BackgroundTranscriptionWorker
@@ -27,6 +29,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -86,6 +90,7 @@ class AppContainer(context: Context) {
         BackgroundTranscription(
             noteRepository = noteRepository,
             modelState = modelManager.state,
+            isRecordingComplete = { note -> File(note.audioPath).exists() },
             transcribeRecording = { note ->
                 transcribeRecordingFile(
                     openSource = { M4aPcmSource(File(note.audioPath)) },
@@ -104,7 +109,10 @@ class AppContainer(context: Context) {
     /** Call once when the app starts. */
     fun startBackgroundWork() {
         recovery.start()
-        appScope.launch { backgroundTranscription.transcribeWaitingNotesWhenModelReady() }
+        val recordingSaved = recorder.state
+            .filter { it is RecorderState.Ended && it.outcome is RecordingOutcome.Saved }
+            .map { }
+        appScope.launch { backgroundTranscription.transcribeWaitingNotesWhenModelReady(recordingSaved) }
     }
 }
 
