@@ -6,6 +6,10 @@ It is built for mixed-language speech: Ukrainian and Russian switching mid-sente
 
 This is a personal project, built for and tested on a Pixel 3 XL (Android 12).
 
+<p align="center">
+  <img src="docs/screenshots/recording.png" alt="Recording screen: timer, scrolling waveform with a playhead, and an overview strip of the whole recording" width="280">
+</p>
+
 ## Features
 
 - **Record** with a live waveform, a timer and the transcribed phrases appearing as you speak. Recording keeps going with the screen off.
