@@ -106,7 +106,9 @@ private fun RecordingA(controller: PrototypeController, onStop: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("● Идёт запись", color = MaterialTheme.colorScheme.error)
-        Text(formatDuration(recording.elapsedSec), fontSize = 64.sp)
+        Text(formatDuration(recording.elapsedSec), fontSize = 48.sp)
+        Spacer(Modifier.height(8.dp))
+        RecordingWave(recording, Modifier.fillMaxWidth())
         Spacer(Modifier.height(16.dp))
         LivePhrases(
             recording,
@@ -119,9 +121,9 @@ private fun RecordingA(controller: PrototypeController, onStop: () -> Unit) {
         Button(
             onClick = onStop,
             shape = CircleShape,
-            modifier = Modifier.size(96.dp),
+            modifier = Modifier.size(80.dp),
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-        ) { Text("■", fontSize = 32.sp) }
+        ) { Text("■", fontSize = 28.sp) }
         Spacer(Modifier.height(24.dp))
     }
 }

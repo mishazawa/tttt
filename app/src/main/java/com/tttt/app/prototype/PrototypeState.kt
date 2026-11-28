@@ -3,6 +3,7 @@
 package com.tttt.app.prototype
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +13,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
+import kotlin.random.Random
 import java.time.format.DateTimeFormatter
 
 enum class Status(val label: String) {
@@ -40,6 +42,15 @@ class FakeNote(
 
 class Recording {
     var elapsedSec by mutableIntStateOf(0)
+
+    /** Fake microphone level, 0..1, updated ~12 times a second. */
+    var level by mutableFloatStateOf(0f)
+
+    /** Every level since the recording started, oldest first. */
+    val levels = mutableStateListOf<Float>()
+
+    /** True while the fake speaker is in a pause between phrases. */
+    var inPause by mutableStateOf(false)
     val phrases = mutableStateListOf<String>()
     var pending by mutableIntStateOf(0)
 }
@@ -116,6 +127,19 @@ class PrototypeController(private val scope: CoroutineScope) {
         val session = Recording()
         recording = session
         recordingJob = scope.launch {
+            launch {
+                // 3 s of "speech", 1 s of pause, repeated.
+                var tick = 0
+                while (true) {
+                    delay(80)
+                    tick++
+                    val inPause = (tick * 80) % 4000 >= 3000
+                    session.inPause = inPause
+                    val target = if (inPause) Random.nextFloat() * 0.05f else 0.25f + Random.nextFloat() * 0.75f
+                    session.level = session.level * 0.4f + target * 0.6f
+                    session.levels += session.level
+                }
+            }
             while (true) {
                 delay(1000)
                 session.elapsedSec++

@@ -46,8 +46,6 @@ import kotlinx.coroutines.delay
 
 private val variants = listOf(
     "A" to "Экраны",
-    "B" to "Диктофон",
-    "C" to "Лента",
 )
 
 @Composable
@@ -71,11 +69,7 @@ fun PrototypeApp() {
             if (controller.firstRun) {
                 FirstRunScreen(controller)
             } else {
-                when (variants[variant].first) {
-                    "A" -> VariantA(controller)
-                    "B" -> VariantB(controller)
-                    "C" -> VariantC(controller)
-                }
+                VariantA(controller)
             }
         }
     }
