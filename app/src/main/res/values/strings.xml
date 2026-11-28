@@ -17,11 +17,27 @@
     <string name="note_preview_error">Не удалось расшифровать</string>
     <string name="note_preview_silence">(тишина, текста нет)</string>
 
+    <!-- Microphone permission -->
+    <string name="microphone_denied">Без доступа к микрофону записывать нельзя</string>
+    <string name="open_settings">Открыть настройки</string>
+    <string name="close">Закрыть</string>
+
+    <!-- Recording screen -->
+    <string name="recording_in_progress">● Идёт запись</string>
+    <string name="recording_stop">Остановить</string>
+    <string name="recording_phrase_queued">…</string>
+    <string name="recording_without_model">Модель не скачана: запись сохранится, текст появится, когда модель скачается</string>
+    <string name="recording_microphone_busy">Микрофон занят другим приложением</string>
+    <string name="recording_failed">Не удалось начать запись</string>
+    <string name="back">Назад</string>
+
     <!-- Recording notification -->
     <string name="recording_notification_channel">Запись</string>
     <string name="recording_notification_title">Идёт запись</string>
     <string name="recording_notification_transcribing">Расшифровывается…</string>
-    <string name="recording_stop">Остановить</string>
+
+    <!-- Note screen -->
+    <string name="note_title">Заметка</string>
 
     <!-- Transcription status chips. "Done" has no chip. -->
     <string name="status_waiting_for_model">ждёт модель</string>

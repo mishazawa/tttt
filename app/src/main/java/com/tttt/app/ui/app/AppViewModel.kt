@@ -9,6 +9,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.tttt.app.TtttApplication
 import com.tttt.app.data.model.ModelManager
 import com.tttt.app.data.settings.AppSettings
+import com.tttt.app.recording.RecorderState
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -30,11 +32,17 @@ enum class AppUiState {
 class AppViewModel(
     private val settings: AppSettings,
     private val modelManager: ModelManager,
+    recorderState: Flow<RecorderState>,
 ) : ViewModel() {
 
     val uiState: StateFlow<AppUiState> = settings.firstRunCompleted
         .map { completed -> if (completed) AppUiState.NOTES else AppUiState.FIRST_RUN }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppUiState.LOADING)
+
+    /** Whether a recording is going on, so the app can show it when reopened. */
+    val isRecording: StateFlow<Boolean> = recorderState
+        .map { it is RecorderState.Starting || it is RecorderState.Recording }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     fun onDownloadModelClick() {
         modelManager.startDownload()
@@ -51,7 +59,7 @@ class AppViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as TtttApplication).container
-                AppViewModel(container.settings, container.modelManager)
+                AppViewModel(container.settings, container.modelManager, container.recorder.state)
             }
         }
     }

@@ -2,6 +2,8 @@ package com.tttt.app.ui.app
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.tttt.app.data.settings.AppSettings
+import com.tttt.app.recording.RecorderState
+import com.tttt.app.recording.RecordingOutcome
 import com.tttt.app.testing.FakeModelManager
 import com.tttt.app.testing.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
@@ -9,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -18,6 +21,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModelTest {
@@ -42,7 +46,7 @@ class AppViewModelTest {
 
     @Test
     fun firstLaunchShowsFirstRunScreen() = runTest {
-        val viewModel = AppViewModel(settings, modelManager)
+        val viewModel = AppViewModel(settings, modelManager, MutableStateFlow(RecorderState.Idle))
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
         assertEquals(AppUiState.FIRST_RUN, viewModel.uiState.first { it != AppUiState.LOADING })
@@ -50,7 +54,7 @@ class AppViewModelTest {
 
     @Test
     fun downloadStartsDownloadAndRemembersChoice() = runTest {
-        val viewModel = AppViewModel(settings, modelManager)
+        val viewModel = AppViewModel(settings, modelManager, MutableStateFlow(RecorderState.Idle))
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
         viewModel.onDownloadModelClick()
@@ -62,12 +66,26 @@ class AppViewModelTest {
 
     @Test
     fun skipRemembersChoiceWithoutDownloading() = runTest {
-        val viewModel = AppViewModel(settings, modelManager)
+        val viewModel = AppViewModel(settings, modelManager, MutableStateFlow(RecorderState.Idle))
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
         viewModel.onSkipModelClick()
 
         assertEquals(AppUiState.NOTES, viewModel.uiState.first { it == AppUiState.NOTES })
         assertEquals(0, modelManager.downloadsStarted)
+    }
+
+    @Test
+    fun knowsWhenARecordingIsGoingOn() = runTest {
+        val recorderState = MutableStateFlow<RecorderState>(RecorderState.Idle)
+        val viewModel = AppViewModel(settings, modelManager, recorderState)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.isRecording.collect {} }
+        assertEquals(false, viewModel.isRecording.value)
+
+        recorderState.value = RecorderState.Recording(1, Instant.parse("2026-11-28T10:00:00Z"), isTranscribing = true)
+        assertEquals(true, viewModel.isRecording.value)
+
+        recorderState.value = RecorderState.Ended(RecordingOutcome.Saved(1))
+        assertEquals(false, viewModel.isRecording.value)
     }
 }
