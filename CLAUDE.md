@@ -44,14 +44,16 @@ The code follows the official Android app architecture guidance: one package per
   - `<Feature>Screen` is stateless: it takes `uiState` and event lambdas, and has a `@Preview`.
 - `ui/theme/Theme.kt` holds `TtttTheme`, which uses Material 3 with dynamic color on Android 12+.
 - User-visible text goes in `res/values/strings.xml`. Counts use `<plurals>`, and Kotlin code never hardcodes UI text.
-- Keep it as simple as the feature allows. Don't add DI frameworks or navigation until a feature actually needs them.
+- Navigation uses navigation-compose with type-safe `@Serializable` destinations, all in `ui/app/TtttApp.kt`.
+- Keep it as simple as the feature allows. Don't add DI frameworks until a feature actually needs them.
 
 Beyond `ui/`:
 - `AppContainer` (created by `TtttApplication`) builds the long-lived objects by hand; ViewModel factories take them from there.
 - `data/note/`: the `Note` Room entity, `NoteDao`, and `NoteRepository`, the only way to read and write notes and their recordings.
 - `data/model/`: the speech recognition model. `AsrModel` holds everything model-specific (link, SHA-256, recognizer config). `ModelManager` exposes `ModelState` and starts `ModelDownloadWorker` (WorkManager), which downloads, verifies and extracts it into `noBackupFilesDir`.
 - `data/settings/`: `AppSettings` on DataStore.
-- `transcription/`: `Transcriber` (sherpa-onnx `OfflineRecognizer`) and `PhraseDetector` (Silero VAD), which cut audio into phrases and transcribe them. Their sherpa-onnx parts need the native libraries, so they aren't unit-tested; the pure logic around them is.
+- `transcription/`: `Transcriber` (sherpa-onnx `OfflineRecognizer`) and `PhraseDetector` (Silero VAD), which cut audio into phrases and transcribe them. Their sherpa-onnx parts need the native libraries, so they aren't unit-tested; the pure logic around them is. `TranscriptionWorker` is the one shared model (sequential, paused by `DevicePressureGate` when hot or low on memory); `transcribeWholeRecording` runs VAD + model over any `PcmSource`.
+- `recording/`: `Recorder` (app-wide, in `AppContainer`) records a note: `AndroidMicrophone` → `RecordingSession` → raw PCM file + live AAC m4a (`M4aRecordingStorage`) + phrase detector → live transcript. The PCM file is what makes a recording survive the process being killed; `RecordingRecovery` finishes such recordings at app start. `RecordingService` is the microphone foreground service with the ongoing notification. Android-heavy classes are thin; the logic is tested with fakes.
 - Tests use hand-written fakes (`app/src/test/.../testing/`), not mocking libraries.
 
 ## Workflow
