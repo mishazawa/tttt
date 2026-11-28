@@ -13,3 +13,6 @@ const val MAX_PHRASE_SECONDS = 20f
  * @property samples mono PCM at [SPEECH_SAMPLE_RATE], floats in -1..1.
  */
 class Phrase(val startSample: Long, val samples: FloatArray)
+
+/** Converts the first [count] 16-bit PCM samples to the floats in -1..1 that the VAD and the model take. */
+fun ShortArray.toSpeechFloats(count: Int = size): FloatArray = FloatArray(count) { this[it] / 32768f }
