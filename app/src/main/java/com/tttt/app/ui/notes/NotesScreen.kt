@@ -31,8 +31,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tttt.app.R
 import com.tttt.app.data.model.ModelState
 import com.tttt.app.data.note.TranscriptionStatus
+import com.tttt.app.ui.common.NotePreview
 import com.tttt.app.ui.common.TranscriptionStatusChip
 import com.tttt.app.ui.common.formatDuration
+import com.tttt.app.ui.common.notePreviewText
 import com.tttt.app.ui.common.rememberNoteDateFormatter
 import com.tttt.app.ui.theme.TtttTheme
 import java.time.Duration
@@ -110,21 +112,12 @@ private fun NoteRow(note: NoteListItem, onClick: () -> Unit, modifier: Modifier 
     ) {
         val isPlaceholder = note.preview !is NotePreview.Text
         Text(
-            text = previewText(note.preview),
+            text = notePreviewText(note.preview),
             color = if (isPlaceholder) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
-}
-
-@Composable
-private fun previewText(preview: NotePreview): String = when (preview) {
-    is NotePreview.Text -> preview.text
-    NotePreview.WaitingForModel -> stringResource(R.string.note_preview_waiting_for_model)
-    NotePreview.Transcribing -> stringResource(R.string.note_preview_transcribing)
-    NotePreview.Failed -> stringResource(R.string.note_preview_error)
-    NotePreview.Silence -> stringResource(R.string.note_preview_silence)
 }
 
 @Composable

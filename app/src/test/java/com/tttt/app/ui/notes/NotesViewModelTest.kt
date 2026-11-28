@@ -7,6 +7,8 @@ import com.tttt.app.data.note.TranscriptionStatus
 import com.tttt.app.testing.FakeModelManager
 import com.tttt.app.testing.FakeNoteDao
 import com.tttt.app.testing.MainDispatcherRule
+import com.tttt.app.ui.common.NotePreview
+import com.tttt.app.ui.common.previewOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

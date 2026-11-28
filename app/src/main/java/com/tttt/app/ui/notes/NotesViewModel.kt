@@ -12,6 +12,8 @@ import com.tttt.app.data.model.ModelState
 import com.tttt.app.data.note.Note
 import com.tttt.app.data.note.NoteRepository
 import com.tttt.app.data.note.TranscriptionStatus
+import com.tttt.app.ui.common.NotePreview
+import com.tttt.app.ui.common.previewOf
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -38,17 +40,6 @@ data class NoteListItem(
     val preview: NotePreview,
     val transcriptionStatus: TranscriptionStatus,
 )
-
-/** What the row shows under the date: the start of the text, or why there is none. */
-sealed interface NotePreview {
-    data class Text(val text: String) : NotePreview
-    data object WaitingForModel : NotePreview
-    data object Transcribing : NotePreview
-    data object Failed : NotePreview
-
-    /** Transcribed, but the recording had no speech. */
-    data object Silence : NotePreview
-}
 
 class NotesViewModel(
     noteRepository: NoteRepository,
@@ -84,13 +75,3 @@ internal fun Note.toListItem() = NoteListItem(
     preview = previewOf(this),
     transcriptionStatus = transcriptionStatus,
 )
-
-internal fun previewOf(note: Note): NotePreview = when {
-    note.transcript.isNotBlank() -> NotePreview.Text(note.transcript.trim())
-    else -> when (note.transcriptionStatus) {
-        TranscriptionStatus.WAITING_FOR_MODEL -> NotePreview.WaitingForModel
-        TranscriptionStatus.TRANSCRIBING -> NotePreview.Transcribing
-        TranscriptionStatus.ERROR -> NotePreview.Failed
-        TranscriptionStatus.DONE -> NotePreview.Silence
-    }
-}

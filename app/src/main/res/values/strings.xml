@@ -42,6 +42,19 @@
 
     <!-- Note screen -->
     <string name="note_title">Заметка</string>
+    <string name="note_edit">Править</string>
+    <string name="note_done">Готово</string>
+    <string name="note_delete">Удалить</string>
+    <string name="note_delete_title">Удалить заметку?</string>
+    <string name="note_delete_message">Аудио и текст удалятся навсегда.</string>
+    <string name="note_retry">Повторить</string>
+    <string name="note_replace_text_title">Текст заменится, продолжить?</string>
+    <string name="note_replace_text_confirm">Продолжить</string>
+    <string name="note_retry_waits_for_model">Модель не скачана: заметка расшифруется, когда модель скачается</string>
+    <string name="cancel">Отмена</string>
+    <string name="player_play">Слушать</string>
+    <string name="player_pause">Пауза</string>
+    <string name="player_position">%1$s / %2$s</string>
 
     <!-- Transcription status chips. "Done" has no chip. -->
     <string name="status_waiting_for_model">ждёт модель</string>
