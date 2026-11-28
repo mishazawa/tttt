@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.tttt.app.ui.counter.CounterRoute
+import com.tttt.app.ui.app.TtttApp
 import com.tttt.app.ui.theme.TtttTheme
 
 class MainActivity : ComponentActivity() {
@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TtttTheme {
-                CounterRoute()
+                TtttApp()
             }
         }
     }
