@@ -1,9 +1,74 @@
 <resources>
     <string name="app_name">tttt</string>
-    <string name="press_me">Press me</string>
-    <string name="tap_the_button">Tap the button</string>
-    <plurals name="tapped_times">
-        <item quantity="one">Tapped %d time</item>
-        <item quantity="other">Tapped %d times</item>
-    </plurals>
+
+    <!-- First run -->
+    <string name="first_run_title">Голосовые заметки</string>
+    <string name="first_run_message">Для расшифровки нужно один раз скачать модель распознавания (~%1$d МБ). Аудио никуда не отправляется, всё работает на телефоне.\n\nБез модели можно записывать, текст появится, когда она скачается.</string>
+    <string name="first_run_download">Скачать (~%1$d МБ)</string>
+    <string name="first_run_skip">Пропустить</string>
+
+    <!-- Notes list -->
+    <string name="notes_title">Заметки</string>
+    <string name="notes_empty">Заметок пока нет.\nНажмите «Записать», чтобы надиктовать первую.</string>
+    <string name="record">Записать</string>
+    <string name="note_date_and_duration">%1$s · %2$s</string>
+    <string name="note_preview_waiting_for_model">Текст появится, когда скачается модель</string>
+    <string name="note_preview_transcribing">Расшифровывается…</string>
+    <string name="note_preview_error">Не удалось расшифровать</string>
+    <string name="note_preview_silence">(тишина, текста нет)</string>
+
+    <!-- Microphone permission -->
+    <string name="microphone_denied">Без доступа к микрофону записывать нельзя</string>
+    <string name="open_settings">Открыть настройки</string>
+    <string name="close">Закрыть</string>
+
+    <!-- Recording screen -->
+    <string name="recording_in_progress">● Идёт запись</string>
+    <string name="recording_stop">Остановить</string>
+    <string name="recording_phrase_queued">…</string>
+    <string name="recording_without_model">Модель не скачана: запись сохранится, текст появится, когда модель скачается</string>
+    <string name="recording_microphone_busy">Микрофон занят другим приложением</string>
+    <string name="recording_failed">Не удалось начать запись</string>
+    <string name="back">Назад</string>
+
+    <!-- Recording notification -->
+    <string name="recording_notification_channel">Запись</string>
+    <string name="recording_notification_title">Идёт запись</string>
+    <string name="recording_notification_transcribing">Расшифровывается…</string>
+
+    <!-- Background transcription notification -->
+    <string name="transcription_notification_channel">Расшифровка</string>
+    <string name="transcription_notification_title">Расшифровываются заметки</string>
+
+    <!-- Note screen -->
+    <string name="note_title">Заметка</string>
+    <string name="note_edit">Править</string>
+    <string name="note_done">Готово</string>
+    <string name="note_delete">Удалить</string>
+    <string name="note_delete_title">Удалить заметку?</string>
+    <string name="note_delete_message">Аудио и текст удалятся навсегда.</string>
+    <string name="note_retry">Повторить</string>
+    <string name="note_replace_text_title">Текст заменится, продолжить?</string>
+    <string name="note_replace_text_confirm">Продолжить</string>
+    <string name="note_retry_waits_for_model">Модель не скачана: заметка расшифруется, когда модель скачается</string>
+    <string name="cancel">Отмена</string>
+    <string name="player_play">Слушать</string>
+    <string name="player_pause">Пауза</string>
+    <string name="player_position">%1$s / %2$s</string>
+
+    <!-- Transcription status chips. "Done" has no chip. -->
+    <string name="status_waiting_for_model">ждёт модель</string>
+    <string name="status_transcribing">расшифровывается</string>
+    <string name="status_error">ошибка</string>
+
+    <!-- Model banner and download notification -->
+    <string name="model_missing">Модель не скачана, текста не будет</string>
+    <string name="model_download">Скачать</string>
+    <string name="model_download_progress">%1$d из %2$d МБ</string>
+    <string name="model_downloading">Скачивается модель: %1$d из %2$d МБ</string>
+    <string name="model_no_space">Нужно ~%1$d МБ свободного места</string>
+    <string name="model_download_failed">Не удалось скачать модель</string>
+    <string name="model_retry">Повторить</string>
+    <string name="model_notification_channel">Скачивание модели</string>
+    <string name="model_notification_title">Скачивается модель распознавания</string>
 </resources>
