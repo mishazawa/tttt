@@ -3,6 +3,7 @@ package com.tttt.app.transcription
 import com.tttt.app.testing.FakeTranscriber
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -84,5 +85,19 @@ class TranscriptionWorkerTest {
 
         worker.transcribe(FloatArray(10))
         assertEquals(2, created.size)
+    }
+
+    @Test
+    fun recordingPhrasesWaitForAtMostOneBackgroundPhrase() = runTest {
+        val worker = worker(texts = listOf("1", "2", "3", "4"))
+        worker.acquire()
+
+        // Three phrases of old notes ask first; the recording's phrase asks last.
+        val background = List(3) { async { worker.transcribe(FloatArray(10), TranscriptionPriority.BACKGROUND) } }
+        val recording = async { worker.transcribe(FloatArray(10), TranscriptionPriority.RECORDING) }
+
+        // Only the background phrase already running goes before it.
+        assertEquals("2", recording.await())
+        assertEquals(listOf("1", "3", "4"), background.awaitAll())
     }
 }

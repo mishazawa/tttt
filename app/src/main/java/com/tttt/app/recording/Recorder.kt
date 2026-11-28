@@ -8,7 +8,7 @@ import com.tttt.app.data.note.TranscriptionStatus
 import com.tttt.app.transcription.Phrase
 import com.tttt.app.transcription.PhraseDetector
 import com.tttt.app.transcription.TranscriptionWorker
-import com.tttt.app.transcription.transcribeWholeRecording
+import com.tttt.app.transcription.transcribeRecordingFile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
@@ -281,21 +281,12 @@ class Recorder(
         }
     }
 
-    private suspend fun transcribeRecovered(files: RecordingFiles): String {
-        transcription.acquire()
-        try {
-            val detector = withContext(ioDispatcher) { createPhraseDetector() }
-            try {
-                return PcmFileReader(files.pcm).use { source ->
-                    transcribeWholeRecording(source, detector, transcription, ioDispatcher)
-                }
-            } finally {
-                withContext(ioDispatcher) { detector.close() }
-            }
-        } finally {
-            withContext(NonCancellable) { transcription.release() }
-        }
-    }
+    private suspend fun transcribeRecovered(files: RecordingFiles): String = transcribeRecordingFile(
+        openSource = { PcmFileReader(files.pcm) },
+        createPhraseDetector = createPhraseDetector,
+        worker = transcription,
+        ioDispatcher = ioDispatcher,
+    )
 
     private fun showPhrases(noteId: Long, transcript: StateFlow<LiveTranscript>) =
         updateRecording(noteId) { it.copy(phrases = transcript.value.phrases) }
